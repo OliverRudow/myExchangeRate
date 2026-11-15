@@ -1,12 +1,14 @@
 [tool.poetry]
 name = "myExchangeRate"
-version = "0.1.0"
-description = "A Python package that holds definitions for SQLite tables."
-authors = ["oliverrudow <oliver.rudow@googlemail.com>"]
+version = "1.0.0"
+description = "A lightweight Python package to fetch and retrieve currency exchange rates."
+authors = ["Oliver Rudow <oliver.rudow@googlemail.com>"]
 readme = "README.md"
+packages = [{include = "myexchangerate"}]
 
 [tool.poetry.dependencies]
 python = "^3.14"
+requests = "^2.31"
 
 [build-system]
 requires = ["poetry-core"]
