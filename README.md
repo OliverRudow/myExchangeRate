@@ -1,64 +1,70 @@
 # myExchangeRate
 
-A lightweight Python package to fetch and retrieve currency exchange rates from the [Frankfurter API](https://api.frankfurter.dev/).
+`myExchangeRate` is a small Python client for retrieving currency exchange rates from the [Frankfurter API](https://api.frankfurter.dev/). It fetches rates once when a client is created and keeps them in memory for subsequent lookups.
 
 ## Features
 
-- **Automated Data Fetching**: Retrieves current exchange rates directly upon initialization.
-- **Robust Exception Handling**: Protects your application from hanging or crashing due to network issues, timeouts, or invalid server responses.
-- **Easy Lookup**: Quick, case-insensitive rate retrieval using standard currency codes (e.g., `"USD"`).
-- **Logging**: Uses Python's standard `logging` module instead of `print()` for flexible output control.
+- Fetches rates from the Frankfurter API during initialization.
+- Looks up currencies by code without regard to letter case (for example, `"USD"` or `"usd"`).
+- Uses Python's standard `logging` module to report request and response errors.
+- Applies a five-second request timeout by default.
+
+## Requirements
+
+- Python 3.10 or newer (as specified in `pyproject.toml`).
+- Network access to the Frankfurter API when creating a client.
 
 ## Installation
 
+From the project directory, install the package and its dependencies with pip:
+
 ```bash
-pip install myExchangeRate
+python -m pip install .
 ```
 
-Or, from source:
+Alternatively, install the project dependencies with Poetry:
 
 ```bash
 poetry install
 ```
 
-## Quick Start
+## Quick start
 
 ```python
 from myexchangerate import MyExchangeRate
 
-# Initialize the client (automatically fetches the latest rates)
+# Fetch and cache the latest available rates.
 exchange = MyExchangeRate()
 
-# Retrieve a specific exchange rate (case-insensitive)
+# Rates are quoted against EUR by the configured Frankfurter endpoint.
 usd_rate = exchange.get_exchange_rate("USD")
 
 if usd_rate is not None:
-    print(f"Current EUR/USD rate: {usd_rate}")
+    print(f"EUR/USD: {usd_rate}")
 else:
-    print("Rate not available — the API request may have failed.")
+    print("The USD rate is unavailable.")
 ```
 
-## Error Handling
+`get_exchange_rate(currency_code)` returns a `float` when the currency is present in the cached response, or `None` when it is unavailable. The lookup is case-insensitive. Creating another `MyExchangeRate` instance performs a new request; lookups on an existing instance use its cached data.
 
-The class uses Python's `logging` module to report problems.  If the remote API is unreachable, times out, or returns malformed data, an error is logged and the instance remains usable with an empty rate table — your application won't crash.
+## Logging and errors
 
-Caught exceptions:
-- HTTP status errors (4xx, 5xx)
-- Connection drops and DNS failures
-- Request timeouts
-- Malformed / non-JSON API payloads
+Request failures, non-success HTTP responses, and JSON parsing errors are reported through the `myexchangerate` logger. To display these messages in a script, configure logging, for example:
 
-## Configuration
+```python
+import logging
 
-Constants are defined in `myexchangerate/myExchangeRateDefinitions.py`:
+logging.basicConfig(level=logging.INFO)
+```
+
+If the request fails or the JSON response is invalid, the client logs the problem and keeps an empty rate cache. An unexpected top-level response format is logged as a warning. With an empty cache, lookups return `None`. The request timeout and API endpoint are configured in `myexchangerate/myExchangeRateDefinitions.py`:
 
 | Constant | Default | Description |
 |---|---|---|
-| `STR_URL_2_EXCHANGE_DATA` | `https://api.frankfurter.dev/v2/rates` | API endpoint |
+| `STR_URL_2_EXCHANGE_DATA` | `https://api.frankfurter.dev/v2/rates` | Frankfurter API endpoint |
 | `INT_RESPONSE_TIME_OUT` | `5` | Request timeout in seconds |
 
-## Authors & License
+## Project information
 
-- **Author**: Oliver Rudow
-- **Version**: 0.1.0
-- **Copyright**: Copyright 2026, Brain Center Höfen
+- **Version:** 1.0.0
+- **Author:** Oliver Rudow

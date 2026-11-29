@@ -1,7 +1,7 @@
 """myExchangeRate – fetch and query currency exchange rates from the Frankfurter API."""
 
 import logging
-from dataclasses import dataclass, field
+from math import isfinite
 
 import requests
 from requests.exceptions import ConnectionError, HTTPError, RequestException, Timeout
@@ -11,7 +11,6 @@ from myexchangerate import myExchangeRateDefinitions
 logger = logging.getLogger(__name__)
 
 
-@dataclass(init=False)
 class MyExchangeRate:
     """Fetches current currency exchange rates from the Frankfurter API.
 
@@ -20,9 +19,9 @@ class MyExchangeRate:
     entirely offline against the cached data.
     """
 
-    _url: str = field(init=False)
-    _timeout: int = field(init=False)
-    _rates: dict[str, float] = field(init=False, default_factory=dict)
+    _url: str
+    _timeout: int
+    _rates: dict[str, float]
 
     def __init__(self) -> None:
         self._url = myExchangeRateDefinitions.STR_URL_2_EXCHANGE_DATA
@@ -48,10 +47,36 @@ class MyExchangeRate:
                 data = response.json()
                 # The v2 API returns a list of {"quote": "...", "rate": ...} items
                 if isinstance(data, list):
-                    self._rates = {item["quote"]: item["rate"] for item in data}
+                    for item in data:
+                        if not isinstance(item, dict):
+                            logger.warning("Skipping malformed exchange-rate entry.")
+                            continue
+
+                        quote = item.get("quote")
+                        rate = item.get("rate")
+                        if (
+                            not isinstance(quote, str)
+                            or not quote.strip()
+                            or isinstance(rate, bool)
+                            or not isinstance(rate, (int, float))
+                        ):
+                            logger.warning("Skipping malformed exchange-rate entry.")
+                            continue
+
+                        try:
+                            rate = float(rate)
+                        except OverflowError:
+                            logger.warning("Skipping malformed exchange-rate entry.")
+                            continue
+
+                        if not isfinite(rate) or rate <= 0:
+                            logger.warning("Skipping malformed exchange-rate entry.")
+                            continue
+
+                        self._rates[quote.strip().upper()] = rate
                 else:
                     logger.warning("Unexpected API response format (expected list).")
-            except (ValueError, KeyError) as exc:
+            except ValueError as exc:
                 logger.error("Failed to parse JSON response: %s", exc)
 
     def get_exchange_rate(self, currency_code: str) -> float | None:
@@ -59,10 +84,13 @@ class MyExchangeRate:
 
         The lookup is case-insensitive.
         """
-        if not currency_code:
+        if not isinstance(currency_code, str):
             return None
 
-        code = currency_code.upper()
+        code = currency_code.strip().upper()
+        if not code:
+            return None
+
         return self._rates.get(code)
 
 
