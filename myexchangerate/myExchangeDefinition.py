@@ -1,4 +1,4 @@
-"""myOrdersDefinitions.py."""
+"""Constants describing the exchange-rate SQLite database and its columns."""
 
 __title__: str = "myExchangeDefinitions"
 __version__: str = "0.1.0"
@@ -9,6 +9,7 @@ __copyright__: str = "Copyright 2026, Brain Center Höfen"
 from mydatabase.mySQLDataBase import STR_SQL_DATA_DIR_NAME
 from mytuple import myTuple
 
+# Database location and connection settings used by :class:`MyExchange`.
 STR_DATA_BASE_FILE_NAME: str = 'investments.db'
 
 STR_DATA_BASE_DIR_NAME: str = STR_SQL_DATA_DIR_NAME
@@ -21,25 +22,29 @@ DATA_BASE_TIMEOUT: float = 5.0
 
 DATA_BASE_CONNECTION_URI: bool = True
 
+# Column definitions use the tuple layout expected by ``mydatabase`` helpers.
 TUPLE_EXCHANGE_CURRENCY_SYMBOL: tuple[str, str, tuple[str, str, str], type[tuple]] = \
     ('EXCHANGE.CURRENCY_SYMBOL',
-    'currency_symbol',
-    ('currency_symbol', 'TEXT', 'PRIMARY KEY'),
-    tuple)
+     'currency_symbol',
+     ('currency_symbol', 'TEXT', 'PRIMARY KEY'),
+     tuple)
 
 TUPLE_EXCHANGE_EXCHANGE_RATE: tuple[str, str, tuple[str, str, str], type[tuple]] = \
     ('EXCHANGE.EXCHANGE_RATE',
-    'exchange_rate',
-    ('exchange_rate', 'REAL', 'NOT NULL'),
-    tuple)
+     'exchange_rate',
+     ('exchange_rate', 'REAL', 'NOT NULL'),
+     tuple)
 
+# Symbols used by watched instruments that differ from Frankfurter API codes.
 DICT_LOOKUP_TABLE_CURRENCY_SYMBOL: dict[str, str] = {'GBp': 'GBP', 'ZAc': 'ZAC'}
 
 
 _index_tuple = myTuple.MyTuple
 
-LIST_EXCHANGE_COLUMN_NAMES: list[str] = [TUPLE_EXCHANGE_CURRENCY_SYMBOL[_index_tuple.OPTION_NAME],
-                                         TUPLE_EXCHANGE_EXCHANGE_RATE[_index_tuple.OPTION_NAME]]
+LIST_EXCHANGE_COLUMN_NAMES: list[str] = [
+    TUPLE_EXCHANGE_CURRENCY_SYMBOL[_index_tuple.OPTION_NAME],
+    TUPLE_EXCHANGE_EXCHANGE_RATE[_index_tuple.OPTION_NAME],
+]
 
 INDEX_PRIMARY_KEY = 0
 

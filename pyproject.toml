@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "myExchangeRate"
-version = "1.1.0"
+version = "1.2.0"
 description = "A lightweight Python package to fetch and retrieve currency exchange rates."
 authors = ["Oliver Rudow <oliver.rudow@googlemail.com>"]
 readme = "README.md"

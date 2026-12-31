@@ -1,4 +1,4 @@
-"""myExchangeRate – fetch and query currency exchange rates from the Frankfurter API."""
+"""Fetch and query cached currency exchange rates from the Frankfurter API."""
 
 import logging
 from math import isfinite
@@ -24,6 +24,7 @@ class MyExchangeRate:
     _rates: dict[str, float]
 
     def __init__(self) -> None:
+        """Fetch rates once and keep valid entries in a normalized cache."""
         self._url = myExchangeRateDefinitions.STR_URL_2_EXCHANGE_DATA
         self._timeout = myExchangeRateDefinitions.INT_RESPONSE_TIME_OUT
         self._rates = {}
@@ -45,7 +46,7 @@ class MyExchangeRate:
         else:
             try:
                 data = response.json()
-                # The v2 API returns a list of {"quote": "...", "rate": ...} items
+                # Frankfurter v2 returns a list of {"quote": "...", "rate": ...}.
                 if isinstance(data, list):
                     for item in data:
                         if not isinstance(item, dict):
